@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial Advisory Voice Demo — Avery | Northbridge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1000px 600px at 15% 0%,#1e3a5f,transparent),radial-gradient(900px 500px at 90% 100%,#134e4a,transparent),linear-gradient(135deg,#0b1f3a,#0f766e);color:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+.card{max-width:760px;width:100%;background:rgba(255,255,255,.96);border:1px solid #bfdbfe;border-radius:28px;padding:42px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.chip{display:inline-block;background:#fef3c7;color:#92400e;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+h1{font-size:44px;line-height:1.08;margin:18px 0 14px}h1 span{color:#0f766e}p{font-size:18px;line-height:1.65;color:#475569}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:18px}.box b{display:block;margin-bottom:6px}.box span{color:#64748b;line-height:1.5}
+.unlock{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}input{flex:1;min-width:220px;padding:15px 18px;border:1.5px solid #cbd5e1;border-radius:999px;font-size:16px}button{padding:15px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 10px 25px rgba(15,118,110,.4)}
+#msg{font-weight:700;margin-top:14px}.nav{margin-top:26px;padding-top:20px;border-top:1px solid #e2e8f0}.nav a{display:inline-block;text-decoration:none;font-weight:800;color:#1d4ed8;background:#dbeafe;padding:12px 18px;border-radius:999px}
+.hint{margin-top:18px;background:#f0fdfa;border-radius:16px;padding:16px;color:#115e59;font-weight:600}.fine{font-size:13px;color:#94a3b8;margin-top:16px}
+@media(max-width:640px){.card{padding:28px}h1{font-size:34px}.grid{grid-template-columns:1fr}}
+</style></head><body><main class="card">
+<span class="chip">✦ Northbridge Financial Advisory</span>
+<h1>Talk to <span>Avery</span>, your financial advisory assistant</h1>
+<p>Avery can help you book, reschedule or cancel a consultation with a Northbridge advisor — just speak naturally, like you would on a phone call.</p>
+<div class="grid"><div class="box"><b>📅 Book a consultation</b><span>Choose a topic, day and time that suits you.</span></div><div class="box"><b>🔁 Reschedule or cancel</b><span>Avery checks availability and updates your booking.</span></div></div>
+<p>Enter your demo unlock code, then tap the <b>🎙 Talk to Avery</b> button at the bottom-right and allow microphone access.</p>
+<div class="unlock"><input id="code" type="password" placeholder="Enter unlock code" autocomplete="off"><button id="unlockBtn">Unlock Talk button</button></div>
+<div id="msg" role="status"></div><div class="hint" id="hint" style="display:none">✅ Unlocked — tap <b>🎙 Talk to Avery</b> at the bottom-right to start your call.</div>
+<div class="nav"><a href="https://n8n-aiagent.github.io/n8n-clinic-voice-demo/">🏥 Clinic Talk page (Riley) →</a></div>
+<p class="fine">Demo only — Avery books consultations and does not provide personalised financial advice.</p>
+</main>
+<div id="widgetWrap" style="display:none">
+<vapi-widget public-key="71e9b52c-f59e-46a8-8237-0ffb6c52cf5d" assistant-id="babc1629-8e5a-4c91-a730-2f6d1b9e5402" mode="voice" theme="light" base-bg-color="#ffffff" accent-color="#0f766e" cta-button-color="#0f766e" cta-button-text-color="#ffffff" main-button-color="#0f766e" border-radius="large" size="full" position="bottom-right" title="Northbridge Financial Advisory" start-button-text="🎙 Talk to Avery" end-button-text="End call" chat-first-message="Hi, I'm Avery from Northbridge Financial Advisory. How can I help you today?" show-transcript="true"></vapi-widget>
+</div>
+<script src="https://unpkg.com/@vapi-ai/client-sdk-react/dist/embed/widget.umd.js" async type="text/javascript"></script>
+<script>
+document.getElementById('unlockBtn').onclick=function(){
+ var code=document.getElementById('code').value.trim();
+ if(code==='FA-D23-9K7'){document.getElementById('widgetWrap').style.display='block';document.getElementById('hint').style.display='block';document.getElementById('msg').textContent='';}
+ else{document.getElementById('msg').textContent='Incorrect code. Please check and try again.';document.getElementById('msg').style.color='#dc2626';}
+};
+document.getElementById('code').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('unlockBtn').click();});
+</script></body></html>
