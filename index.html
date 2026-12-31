@@ -44,36 +44,30 @@ footer{margin-top:24px;padding-top:18px;border-top:1px solid #e2e8f0;font-size:1
 <p class="fine">Demo only — Avery books consultations and does not provide personalised financial advice.</p>
 <footer><a href="https://n8naiagent.org/">AI voice agent by n8n automation agency</a></footer>
 </main>
-<script type="module">
-import Vapi from 'https://cdn.jsdelivr.net/npm/@vapi-ai/web/+esm';
+<script>
 const PUBLIC_KEY='71e9b52c-f59e-46a8-8237-0ffb6c52cf5d';
 const ASSISTANT_ID='babc1629-196f-4e8f-93aa-c24d1f54fa49';
 const AGENT='Avery';
 const $=id=>document.getElementById(id);
-const vapi=new Vapi(PUBLIC_KEY);
-let unlocked=false,active=false,connecting=false;
+let vapi=null,unlocked=false,active=false,connecting=false;
 let turnRole=null,turnEl=null,turnFinal='',turnPartial='';
 function setStatus(t,mode){$('statusText').textContent=t;$('dot').className='dot'+(mode?' '+mode:'');}
 function refresh(){$('startBtn').disabled=!unlocked||active||connecting;$('endBtn').disabled=!active&&!connecting;$('typeInput').disabled=!active;$('sendBtn').disabled=!active;}
 function scrollDown(){const el=$('transcript');requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});}
 function commonPrefix(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i;}
-function joinText(a,b){a=(a||'').trim();b=(b||'').trim();if(!a)return b;if(!b)return a;if(b.startsWith(a))return b;if(a.endsWith(b))return a;for(let n=Math.min(a.length,b.length,60);n>3;n--){if(a.endsWith(b.slice(0,n)))return a+b.slice(n);}return a+(/[.!?,;:]$/.test(a)?' ':' ')+b;}
+function joinText(a,b){a=(a||'').trim();b=(b||'').trim();if(!a)return b;if(!b)return a;if(b.startsWith(a))return b;if(a.endsWith(b))return a;for(let n=Math.min(a.length,b.length,60);n>3;n--){if(a.endsWith(b.slice(0,n)))return a+b.slice(n);}return a+' '+b;}
 function mergePartial(oldText,next){next=(next||'').trim();if(!next)return oldText;if(!oldText)return next;if(commonPrefix(oldText.toLowerCase(),next.toLowerCase())>=8)return next;return joinText(oldText,next);}
 function ensureTurn(role){if(turnRole===role&&turnEl)return;turnRole=role;turnFinal='';turnPartial='';const empty=$('empty');if(empty)empty.remove();turnEl=document.createElement('div');turnEl.className='bubble '+role;turnEl.innerHTML='<span class="who"></span><span class="txt"></span>';turnEl.querySelector('.who').textContent=role==='user'?'You':AGENT;$('transcript').appendChild(turnEl);}
 function renderTurn(){if(!turnEl)return;turnEl.querySelector('.txt').textContent=joinText(turnFinal,turnPartial);scrollDown();}
 function onTranscript(role,type,text){if(!text||!text.trim())return;role=role==='user'?'user':'assistant';ensureTurn(role);if(type==='partial'){turnPartial=mergePartial(turnPartial,text);}else{turnFinal=joinText(turnFinal,text);turnPartial='';}renderTurn();}
-$('unlockBtn').onclick=()=>{const code=$('code').value.trim().toUpperCase();if(code==='FA-D23A7AC2'){unlocked=true;$('callPanel').style.display='block';$('msg').textContent='';setStatus('Ready to call');refresh();$('callPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}else{$('msg').textContent='Incorrect code. Please check and try again.';}};
+function attach(){vapi.on('call-start',()=>{connecting=false;active=true;setStatus('Live — speak now, or type below','live');refresh();});vapi.on('call-end',()=>{connecting=false;active=false;turnRole=null;turnEl=null;turnFinal='';turnPartial='';setStatus('Call ended');refresh();});vapi.on('speech-start',()=>{if(active)setStatus(AGENT+' is speaking…','live');});vapi.on('speech-end',()=>{if(active)setStatus('Live — your turn to speak','live');});vapi.on('error',e=>{console.error(e);if(!active){connecting=false;setStatus('Something went wrong. Please try again.');refresh();}});vapi.on('message',m=>{if(m&&m.type==='transcript')onTranscript(m.role,m.transcriptType,m.transcript);});}
+async function ensureVapi(){if(vapi)return vapi;const urls=['https://esm.sh/@vapi-ai/web@3.1.1','https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.1.1/+esm','https://cdn.jsdelivr.net/npm/@vapi-ai/web/+esm'];let lastErr=null;for(const u of urls){try{const mod=await import(u);let C=mod.default||mod.Vapi||mod;if(C&&C.default)C=C.default;vapi=new C(PUBLIC_KEY);attach();return vapi;}catch(e){lastErr=e;console.error(u,e);}}throw lastErr||new Error('Voice SDK failed to load');}
+$('unlockBtn').onclick=()=>{const code=$('code').value.trim().toUpperCase();if(code==='FA-D23A7AC2'){unlocked=true;$('callPanel').style.display='block';$('msg').textContent='';setStatus('Ready to call');refresh();$('callPanel').scrollIntoView({behavior:'smooth',block:'nearest'});ensureVapi().catch(()=>{});}else{$('msg').textContent='Incorrect code. Please check and try again.';}};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click();});
-$('startBtn').onclick=async()=>{if(!unlocked||active||connecting)return;connecting=true;setStatus('Connecting… allow microphone access','busy');refresh();try{await vapi.start(ASSISTANT_ID);}catch(err){connecting=false;active=false;setStatus('Could not start the call. Please try again.');refresh();}};
-$('endBtn').onclick=()=>{setStatus('Ending call…','busy');try{vapi.stop();}catch(e){} };
-function sendTyped(){const text=$('typeInput').value.trim();if(!text||!active)return;$('typeInput').value='';onTranscript('user','final',text);try{vapi.send({type:'add-message',message:{role:'user',content:text},triggerResponseEnabled:true});}catch(e){setStatus('Message could not be sent','busy');}}
+$('startBtn').onclick=async()=>{if(!unlocked||active||connecting)return;connecting=true;setStatus('Connecting… allow microphone access','busy');refresh();try{const v=await ensureVapi();await v.start(ASSISTANT_ID);}catch(err){console.error(err);connecting=false;active=false;setStatus('Could not start the call. Please try again.');refresh();}};
+$('endBtn').onclick=()=>{setStatus('Ending call…','busy');try{if(vapi)vapi.stop();}catch(e){}};
+function sendTyped(){const text=$('typeInput').value.trim();if(!text||!active||!vapi)return;$('typeInput').value='';onTranscript('user','final',text);try{vapi.send({type:'add-message',message:{role:'user',content:text},triggerResponseEnabled:true});}catch(e){setStatus('Message could not be sent','busy');}}
 $('sendBtn').onclick=sendTyped;
 $('typeInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendTyped();});
-vapi.on('call-start',()=>{connecting=false;active=true;setStatus('Live — speak now, or type below','live');refresh();});
-vapi.on('call-end',()=>{connecting=false;active=false;turnRole=null;turnEl=null;turnFinal='';turnPartial='';setStatus('Call ended');refresh();});
-vapi.on('speech-start',()=>{if(active)setStatus(AGENT+' is speaking…','live');});
-vapi.on('speech-end',()=>{if(active)setStatus('Live — your turn to speak','live');});
-vapi.on('error',e=>{console.error(e);if(!active){connecting=false;setStatus('Something went wrong. Please try again.');refresh();}});
-vapi.on('message',m=>{if(m&&m.type==='transcript'){onTranscript(m.role,m.transcriptType,m.transcript);}});
 refresh();
 </script></body></html>
