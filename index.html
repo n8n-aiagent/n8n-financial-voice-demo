@@ -28,8 +28,8 @@ h1{font-size:44px;line-height:1.08;margin:18px 0 14px}h1 span{color:#0f766e}p{fo
 <script src="https://unpkg.com/@vapi-ai/client-sdk-react/dist/embed/widget.umd.js" async type="text/javascript"></script>
 <script>
 document.getElementById('unlockBtn').onclick=function(){
- var code=document.getElementById('code').value.trim();
- if(code==='FA-D23-9K7'){document.getElementById('widgetWrap').style.display='block';document.getElementById('hint').style.display='block';document.getElementById('msg').textContent='';}
+ var code=document.getElementById('code').value.trim().toUpperCase();
+ if(code==='FA-D23A7AC2'){document.getElementById('widgetWrap').style.display='block';document.getElementById('hint').style.display='block';document.getElementById('msg').textContent='';}
  else{document.getElementById('msg').textContent='Incorrect code. Please check and try again.';document.getElementById('msg').style.color='#dc2626';}
 };
 document.getElementById('code').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('unlockBtn').click();});
